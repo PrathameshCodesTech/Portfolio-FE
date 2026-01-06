@@ -5,20 +5,22 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import Loading from '../components/Loading';
 import ErrorMessage from '../components/ErrorMessage';
+import AdvancedNavigation from '../components/enhancements/AdvancedNavigation';
 
-const Home = () => {
+const Home = ({ isInWindow = false, openWindow }) => {
   const { data, isLoading, error } = useQuery({
     queryKey: ['homepage'],
     queryFn: () => portfolioAPI.getHomepageSummary().then(res => res.data),
   });
 
-  if (isLoading) return <Loading fullScreen />;
-  if (error) return <ErrorMessage message="Failed to load homepage data" />;
-
+  if (isLoading) return <Loading fullScreen={!isInWindow} />;
+  if (error) return <ErrorMessage message="Failed to load homepage data" />
+  
   const { profile, featured_projects, featured_skills, testimonials } = data;
-
+  
   return (
     <div>
+      {!isInWindow && <AdvancedNavigation isInWindow={isInWindow} />}
       {/* Hero Section */}
       <section className="min-h-screen flex items-center justify-center px-4 py-20">
         <div className="container mx-auto">
@@ -61,12 +63,18 @@ const Home = () => {
               transition={{ delay: 0.8 }}
               className="flex flex-wrap gap-4 justify-center"
             >
-              <Link to="/projects" className="btn-primary">
+              <button 
+                onClick={() => openWindow && openWindow('projects')}
+                className="btn-primary"
+              >
                 View My Work <ArrowRight className="w-5 h-5 ml-2 inline" />
-              </Link>
-              <Link to="/contact" className="btn-secondary">
+              </button>
+              <button 
+                onClick={() => openWindow && openWindow('contact')}
+                className="btn-secondary"
+              >
                 Get In Touch
-              </Link>
+              </button>
               {profile.resume && (
                 <a href={profile.resume} download className="btn-ghost">
                   <Download className="w-5 h-5 mr-2 inline" />
@@ -130,9 +138,12 @@ const Home = () => {
           </div>
 
           <div className="text-center mt-8">
-            <Link to="/skills" className="btn-secondary">
+            <button 
+              onClick={() => openWindow && openWindow('skills')}
+              className="btn-secondary"
+            >
               View All Skills
-            </Link>
+            </button>
           </div>
         </div>
       </section>
@@ -179,9 +190,12 @@ const Home = () => {
           </div>
 
           <div className="text-center mt-8">
-            <Link to="/projects" className="btn-primary">
+            <button 
+              onClick={() => openWindow && openWindow('projects')}
+              className="btn-primary"
+            >
               View All Projects
-            </Link>
+            </button>
           </div>
         </div>
       </section>
@@ -235,9 +249,11 @@ const Home = () => {
           <p className="text-xl mb-8 opacity-90">
             Have a project in mind? Let's make it happen!
           </p>
-          <Link to="/contact" className="btn-secondary !text-white !border-white hover:!bg-white hover:!text-light-accent-primary dark:hover:!text-dark-accent-primary">
+          <button 
+            onClick={() => openWindow && openWindow('contact')}
+            className="btn-secondary !text-white !border-white hover:!bg-white hover:!text-light-accent-primary dark:hover:!text-dark-accent-primary">
             Get In Touch
-          </Link>
+          </button>
         </div>
       </section>
     </div>

@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { portfolioAPI } from '../services/api';
 import { motion } from 'framer-motion';
-import { Search } from 'lucide-react';
+import { Search, Filter, ExternalLink, Github, Grid, List } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import Loading from '../components/Loading';
 import ErrorMessage from '../components/ErrorMessage';
 import BlogCard from '../components/BlogCard';
+import AdvancedNavigation from '../components/enhancements/AdvancedNavigation';
 
-const Blog = () => {
+const Blog = ({ isInWindow = false, openWindow }) => {
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
 
@@ -26,7 +28,7 @@ const Blog = () => {
     queryFn: () => portfolioAPI.getFeaturedBlogPosts().then(res => res.data),
   });
 
-  if (isLoading) return <Loading fullScreen />;
+  if (isLoading) return <Loading fullScreen={!isInWindow} />;
   if (error) return <ErrorMessage message="Failed to load blog posts" />;
 
   // Filter posts
@@ -41,6 +43,7 @@ const Blog = () => {
 
   return (
     <div className="section">
+      {!isInWindow && <AdvancedNavigation isInWindow={isInWindow} />}
       <div className="container">
         {/* Header */}
         <motion.div

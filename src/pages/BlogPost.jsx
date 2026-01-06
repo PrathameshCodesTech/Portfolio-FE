@@ -1,4 +1,4 @@
-import { useParams, Link } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { portfolioAPI } from '../services/api';
 import { motion } from 'framer-motion';
@@ -8,7 +8,7 @@ import ErrorMessage from '../components/ErrorMessage';
 import BlogCard from '../components/BlogCard';
 import { formatDate } from '../utils/helpers';
 
-const BlogPost = () => {
+const BlogPost = ({ isInWindow = false, openWindow }) => {
   const { slug } = useParams();
 
   const { data: post, isLoading, error } = useQuery({
@@ -30,10 +30,13 @@ const BlogPost = () => {
     <div className="section">
       <div className="container max-w-4xl">
         {/* Back Button */}
-        <Link to="/blog" className="inline-flex items-center text-light-accent-primary dark:text-dark-accent-primary hover:underline mb-8">
+        <button 
+          onClick={() => openWindow && openWindow('blog')}
+          className="inline-flex items-center text-light-accent-primary dark:text-dark-accent-primary hover:underline mb-8"
+        >
           <ArrowLeft className="w-4 h-4 mr-2" />
           Back to Blog
-        </Link>
+        </button>
 
         {/* Post Header */}
         <motion.article

@@ -2,11 +2,13 @@ import { useQuery } from '@tanstack/react-query';
 import { portfolioAPI } from '../services/api';
 import { Mail, MapPin, Briefcase, Calendar, Award, Download } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import Loading from '../components/Loading';
 import ErrorMessage from '../components/ErrorMessage';
 import { formatDuration } from '../utils/helpers';
+import AdvancedNavigation from '../components/enhancements/AdvancedNavigation';
 
-const About = () => {
+const About = ({ isInWindow = false }) => {
   const { data: profile, isLoading: profileLoading } = useQuery({
     queryKey: ['profile'],
     queryFn: () => portfolioAPI.getPublicProfile().then(res => res.data),
@@ -27,10 +29,11 @@ const About = () => {
     queryFn: () => portfolioAPI.getCertifications().then(res => res.data),
   });
 
-  if (profileLoading) return <Loading fullScreen />;
+  if (profileLoading) return <Loading fullScreen={!isInWindow} />;
 
   return (
     <div className="section">
+      {!isInWindow && <AdvancedNavigation isInWindow={isInWindow} />}
       <div className="container">
         {/* Profile Header */}
         <motion.div

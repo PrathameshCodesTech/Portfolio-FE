@@ -1,4 +1,4 @@
-import { useParams, Link } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { portfolioAPI } from '../services/api';
 import { motion } from 'framer-motion';
@@ -7,8 +7,9 @@ import Loading from '../components/Loading';
 import ErrorMessage from '../components/ErrorMessage';
 import ProjectCard from '../components/ProjectCard';
 import TestimonialCard from '../components/TestimonialCard';
+import InteractiveTimeline from '../components/enhancements/InteractiveTimeline';
 
-const ProjectDetail = () => {
+const ProjectDetail = ({ isInWindow = false, openWindow }) => {
   const { slug } = useParams();
 
   const { data: project, isLoading, error } = useQuery({
@@ -30,10 +31,13 @@ const ProjectDetail = () => {
     <div className="section">
       <div className="container">
         {/* Back Button */}
-        <Link to="/projects" className="inline-flex items-center text-light-accent-primary dark:text-dark-accent-primary hover:underline mb-8">
+        <button 
+          onClick={() => openWindow && openWindow('projects')}
+          className="inline-flex items-center text-light-accent-primary dark:text-dark-accent-primary hover:underline mb-8"
+        >
           <ArrowLeft className="w-4 h-4 mr-2" />
           Back to Projects
-        </Link>
+        </button>
 
         {/* Project Header */}
         <motion.div
@@ -146,6 +150,16 @@ const ProjectDetail = () => {
                   {project.description}
                 </p>
               </div>
+            </motion.div>
+
+            {/* Interactive Timeline */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+              className="card p-8"
+            >
+              <InteractiveTimeline project={project} />
             </motion.div>
 
             {/* Features */}

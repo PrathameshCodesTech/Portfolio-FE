@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { portfolioAPI } from '../services/api';
-import { motion } from 'framer-motion';
-import { Mail, MapPin, Phone, Send, CheckCircle } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Mail, MapPin, Phone, Send, CheckCircle, Github, Linkedin, Twitter, Globe, Filter, ExternalLink, Grid, List } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import Loading from '../components/Loading';
+import AdvancedNavigation from '../components/enhancements/AdvancedNavigation';
 
-const Contact = () => {
+const Contact = ({ isInWindow = false }) => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -59,294 +61,255 @@ const Contact = () => {
   };
 
   return (
-    <div className="section">
-      <div className="container">
-        {/* Header */}
+    <div className={isInWindow ? "h-full flex" : "section"}>
+      {!isInWindow && <AdvancedNavigation isInWindow={isInWindow} />}
+      <div className="container h-full flex flex-col lg:flex-row gap-6">
+        {/* Sidebar - Inbox Style */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-12"
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          className="lg:w-80 flex-shrink-0"
         >
-          <h1 className="section-title">Get In Touch</h1>
-          <p className="section-subtitle max-w-2xl mx-auto">
-            Have a project in mind or want to collaborate? Let's talk!
-          </p>
-        </motion.div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Contact Info */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.2 }}
-            className="space-y-6"
-          >
-            <div className="card p-6">
-              <h2 className="text-2xl font-bold mb-6">Contact Information</h2>
-              
-              <div className="space-y-4">
-                {profile?.email && (
-                  <a
-                    href={`mailto:${profile.email}`}
-                    className="flex items-start space-x-4 p-4 rounded-lg hover:bg-light-bg dark:hover:bg-dark-bg transition-colors group"
-                  >
-                    <Mail className="w-6 h-6 text-light-accent-primary dark:text-dark-accent-primary flex-shrink-0 mt-1" />
-                    <div>
-                      <p className="font-medium mb-1">Email</p>
-                      <p className="text-light-text-secondary dark:text-dark-text-secondary group-hover:text-light-accent-primary dark:group-hover:text-dark-accent-primary">
-                        {profile.email}
-                      </p>
-                    </div>
-                  </a>
-                )}
-
-                {profile?.phone && (
-                  <a
-                    href={`tel:${profile.phone}`}
-                    className="flex items-start space-x-4 p-4 rounded-lg hover:bg-light-bg dark:hover:bg-dark-bg transition-colors group"
-                  >
-                    <Phone className="w-6 h-6 text-light-accent-primary dark:text-dark-accent-primary flex-shrink-0 mt-1" />
-                    <div>
-                      <p className="font-medium mb-1">Phone</p>
-                      <p className="text-light-text-secondary dark:text-dark-text-secondary group-hover:text-light-accent-primary dark:group-hover:text-dark-accent-primary">
-                        {profile.phone}
-                      </p>
-                    </div>
-                  </a>
-                )}
-
-                {profile?.location && (
-                  <div className="flex items-start space-x-4 p-4 rounded-lg">
-                    <MapPin className="w-6 h-6 text-light-accent-primary dark:text-dark-accent-primary flex-shrink-0 mt-1" />
-                    <div>
-                      <p className="font-medium mb-1">Location</p>
-                      <p className="text-light-text-secondary dark:text-dark-text-secondary">
-                        {profile.location}
-                      </p>
-                    </div>
+          <div className="card h-full p-6">
+            <h2 className="text-xl font-bold mb-6">Contact Methods</h2>
+            
+            <div className="space-y-3">
+              {profile?.email && (
+                <a
+                  href={`mailto:${profile.email}`}
+                  className="flex items-center gap-3 p-3 rounded-lg hover:bg-os-gray-100 dark:hover:bg-os-gray-800 transition-colors group"
+                >
+                  <Mail className="w-5 h-5" />
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium text-sm">Email</p>
+                    <p className="text-xs text-os-gray-600 dark:text-os-gray-400 truncate">
+                      {profile.email}
+                    </p>
                   </div>
-                )}
-              </div>
+                </a>
+              )}
+
+              {profile?.phone && (
+                <a
+                  href={`tel:${profile.phone}`}
+                  className="flex items-center gap-3 p-3 rounded-lg hover:bg-os-gray-100 dark:hover:bg-os-gray-800 transition-colors group"
+                >
+                  <Phone className="w-5 h-5" />
+                  <div className="flex-1">
+                    <p className="font-medium text-sm">Phone</p>
+                    <p className="text-xs text-os-gray-600 dark:text-os-gray-400">
+                      {profile.phone}
+                    </p>
+                  </div>
+                </a>
+              )}
+
+              {profile?.location && (
+                <div className="flex items-center gap-3 p-3 rounded-lg">
+                  <MapPin className="w-5 h-5" />
+                  <div className="flex-1">
+                    <p className="font-medium text-sm">Location</p>
+                    <p className="text-xs text-os-gray-600 dark:text-os-gray-400">
+                      {profile.location}
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Social Links */}
             {profile?.social_links?.length > 0 && (
-              <div className="card p-6">
-                <h3 className="font-bold mb-4">Connect With Me</h3>
-                <div className="flex flex-wrap gap-3">
+              <div className="mt-6 pt-6 border-t border-os-gray-200 dark:border-os-gray-800">
+                <h3 className="font-semibold text-sm mb-3">Social</h3>
+                <div className="flex flex-wrap gap-2">
                   {profile.social_links.map(social => (
                     <a
                       key={social.id}
                       href={social.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-3 rounded-lg bg-light-bg dark:bg-dark-bg hover:bg-light-accent-primary dark:hover:bg-dark-accent-primary hover:text-white transition-all duration-300"
+                      className="p-2 rounded-lg hover:bg-os-gray-100 dark:hover:bg-os-gray-800 transition-colors"
                       aria-label={social.platform_display}
                     >
-                      <span className="text-xl">{social.icon || social.platform_display[0]}</span>
+                      <span className="text-lg">{social.icon || social.platform_display[0]}</span>
                     </a>
                   ))}
                 </div>
               </div>
             )}
+          </div>
+        </motion.div>
 
-            {/* Availability */}
-            {(profile?.available_for_work || profile?.available_for_freelance) && (
-              <div className="card p-6">
-                <h3 className="font-bold mb-4">Availability</h3>
-                <div className="space-y-2">
-                  {profile.available_for_work && (
-                    <div className="flex items-center text-green-600 dark:text-green-400">
-                      <CheckCircle className="w-5 h-5 mr-2" />
-                      <span>Available for full-time work</span>
-                    </div>
-                  )}
-                  {profile.available_for_freelance && (
-                    <div className="flex items-center text-green-600 dark:text-green-400">
-                      <CheckCircle className="w-5 h-5 mr-2" />
-                      <span>Open to freelance projects</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-          </motion.div>
+        {/* Main Form - Mail Compose Style */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="flex-1"
+        >
+          <div className="card h-full flex flex-col">
+            {/* Form Header */}
+            <div className="p-6 border-b border-os-gray-200 dark:border-os-gray-800">
+              <h1 className="text-2xl font-bold">New Message</h1>
+              <p className="text-sm text-os-gray-600 dark:text-os-gray-400 mt-1">
+                Send me a message and I'll get back to you soon
+              </p>
+            </div>
 
-          {/* Contact Form */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.3 }}
-            className="lg:col-span-2"
-          >
-            <div className="card p-8">
-              <h2 className="text-2xl font-bold mb-6">Send Me a Message</h2>
-
-              {submitted ? (
+            {/* Form Content */}
+            <div className="flex-1 overflow-auto p-6">
+              {mutation.isSuccess || submitted ? (
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="text-center py-12"
+                  initial={{ scale: 0.9, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  className="h-full flex items-center justify-center"
                 >
-                  <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
-                  <h3 className="text-2xl font-bold mb-2">Message Sent!</h3>
-                  <p className="text-light-text-secondary dark:text-dark-text-secondary">
-                    Thank you for reaching out. I'll get back to you soon!
-                  </p>
+                  <div className="text-center">
+                    <motion.div
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      transition={{ type: 'spring', delay: 0.2 }}
+                    >
+                      <CheckCircle className="w-20 h-20 mx-auto mb-4 text-green-500" />
+                    </motion.div>
+                    <h3 className="text-2xl font-bold mb-2">Message Sent!</h3>
+                    <p className="text-os-gray-600 dark:text-os-gray-400">
+                      Thanks for reaching out. I'll get back to you soon.
+                    </p>
+                    <button
+                      onClick={() => setSubmitted(false)}
+                      className="btn-secondary mt-6"
+                    >
+                      Send Another Message
+                    </button>
+                  </div>
                 </motion.div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                      <label className="block text-sm font-medium mb-2">
-                        Name <span className="text-red-500">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        name="name"
-                        value={formData.name}
-                        onChange={handleChange}
-                        required
-                        className="input"
-                        placeholder="Your name"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-medium mb-2">
-                        Email <span className="text-red-500">*</span>
-                      </label>
-                      <input
-                        type="email"
-                        name="email"
-                        value={formData.email}
-                        onChange={handleChange}
-                        required
-                        className="input"
-                        placeholder="your@email.com"
-                      />
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  {/* To Field */}
+                  <div className="flex items-center gap-3 pb-3 border-b border-os-gray-200 dark:border-os-gray-800">
+                    <label className="text-sm font-medium w-20">To:</label>
+                    <div className="flex-1 text-sm text-os-gray-600 dark:text-os-gray-400">
+                      {profile?.email || 'your@email.com'}
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                      <label className="block text-sm font-medium mb-2">Phone</label>
-                      <input
-                        type="tel"
-                        name="phone"
-                        value={formData.phone}
-                        onChange={handleChange}
-                        className="input"
-                        placeholder="+1 (555) 000-0000"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-medium mb-2">Company</label>
-                      <input
-                        type="text"
-                        name="company"
-                        value={formData.company}
-                        onChange={handleChange}
-                        className="input"
-                        placeholder="Your company"
-                      />
-                    </div>
-                  </div>
-
-                  {services?.length > 0 && (
-                    <div>
-                      <label className="block text-sm font-medium mb-2">Service Interest</label>
-                      <select
-                        name="service"
-                        value={formData.service}
-                        onChange={handleChange}
-                        className="input"
-                      >
-                        <option value="">Select a service</option>
-                        {services.map(service => (
-                          <option key={service.id} value={service.id}>
-                            {service.title}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
-
-                  <div>
-                    <label className="block text-sm font-medium mb-2">Budget Range</label>
-                    <select
-                      name="budget_range"
-                      value={formData.budget_range}
+                  {/* From Field */}
+                  <div className="flex items-center gap-3 pb-3 border-b border-os-gray-200 dark:border-os-gray-800">
+                    <label className="text-sm font-medium w-20">From:</label>
+                    <input
+                      type="email"
+                      name="email"
+                      value={formData.email}
                       onChange={handleChange}
-                      className="input"
-                    >
-                      <option value="">Select budget range</option>
-                      <option value="< $5,000">Less than $5,000</option>
-                      <option value="$5,000 - $10,000">$5,000 - $10,000</option>
-                      <option value="$10,000 - $25,000">$10,000 - $25,000</option>
-                      <option value="$25,000+">$25,000+</option>
-                    </select>
+                      placeholder="your.email@example.com"
+                      required
+                      className="flex-1 bg-transparent outline-none text-sm"
+                    />
                   </div>
 
-                  <div>
-                    <label className="block text-sm font-medium mb-2">
-                      Subject <span className="text-red-500">*</span>
-                    </label>
+                  {/* Name Field */}
+                  <div className="flex items-center gap-3 pb-3 border-b border-os-gray-200 dark:border-os-gray-800">
+                    <label className="text-sm font-medium w-20">Name:</label>
+                    <input
+                      type="text"
+                      name="name"
+                      value={formData.name}
+                      onChange={handleChange}
+                      placeholder="Your Name"
+                      required
+                      className="flex-1 bg-transparent outline-none text-sm"
+                    />
+                  </div>
+
+                  {/* Subject Field */}
+                  <div className="flex items-center gap-3 pb-3 border-b border-os-gray-200 dark:border-os-gray-800">
+                    <label className="text-sm font-medium w-20">Subject:</label>
                     <input
                       type="text"
                       name="subject"
                       value={formData.subject}
                       onChange={handleChange}
-                      required
-                      className="input"
                       placeholder="What's this about?"
+                      required
+                      className="flex-1 bg-transparent outline-none text-sm"
                     />
                   </div>
 
-                  <div>
-                    <label className="block text-sm font-medium mb-2">
-                      Message <span className="text-red-500">*</span>
-                    </label>
+                  {/* Optional Fields */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {services?.results && (
+                      <select
+                        name="service"
+                        value={formData.service}
+                        onChange={handleChange}
+                        className="input py-2 text-sm"
+                      >
+                        <option value="">Service Interest (Optional)</option>
+                        {services.results.map(service => (
+                          <option key={service.id} value={service.id}>
+                            {service.name}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+
+                    <input
+                      type="tel"
+                      name="phone"
+                      value={formData.phone}
+                      onChange={handleChange}
+                      placeholder="Phone (Optional)"
+                      className="input py-2 text-sm"
+                    />
+                  </div>
+
+                  {/* Message Field */}
+                  <div className="pt-3">
                     <textarea
                       name="message"
                       value={formData.message}
                       onChange={handleChange}
+                      placeholder="Type your message here..."
                       required
-                      rows={6}
-                      className="input resize-none"
-                      placeholder="Tell me about your project..."
+                      rows="8"
+                      className="w-full bg-transparent outline-none text-sm resize-none"
                     />
                   </div>
-
-                  <button
-                    type="submit"
-                    disabled={mutation.isPending}
-                    className="btn-primary w-full disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    {mutation.isPending ? (
-                      <span className="flex items-center justify-center">
-                        <div className="spinner w-5 h-5 mr-2"></div>
-                        Sending...
-                      </span>
-                    ) : (
-                      <span className="flex items-center justify-center">
-                        <Send className="w-5 h-5 mr-2" />
-                        Send Message
-                      </span>
-                    )}
-                  </button>
-
-                  {mutation.isError && (
-                    <p className="text-red-500 text-center">
-                      Something went wrong. Please try again.
-                    </p>
-                  )}
                 </form>
               )}
             </div>
-          </motion.div>
-        </div>
+
+            {/* Form Footer */}
+            {!submitted && !mutation.isSuccess && (
+              <div className="p-6 border-t border-os-gray-200 dark:border-os-gray-800 flex items-center justify-between">
+                <div className="text-xs text-os-gray-500">
+                  {mutation.isError && (
+                    <span className="text-red-500">Failed to send. Please try again.</span>
+                  )}
+                </div>
+                <button
+                  type="submit"
+                  onClick={handleSubmit}
+                  disabled={mutation.isPending}
+                  className="btn-primary flex items-center gap-2"
+                >
+                  {mutation.isPending ? (
+                    <>
+                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      Sending...
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-4 h-4" />
+                      Send Message
+                    </>
+                  )}
+                </button>
+              </div>
+            )}
+          </div>
+        </motion.div>
       </div>
     </div>
   );
